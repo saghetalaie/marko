@@ -1,0 +1,381 @@
+/* Import KaTeX CSS locally */
+@import "katex/dist/katex.min.css";
+
+/* -------------------------------------------------------------------------
+   1. GitHub Alerts / Callouts (Full hairline border + tint + leading icon)
+   ------------------------------------------------------------------------- */
+.callout {
+  margin: 16px 0;
+  padding: 12px 16px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-control, 8px);
+  background-color: var(--color-canvas-subtle);
+}
+
+.callout .callout-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 20px;
+  user-select: none;
+  margin-bottom: 4px;
+}
+
+.callout .callout-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.callout .callout-title {
+  text-transform: capitalize;
+}
+
+.callout .callout-content {
+  font-size: 15px;
+  line-height: var(--lh-relaxed, 1.7);
+  color: var(--color-fg-default);
+}
+
+.callout .callout-content p {
+  margin: 4px 0;
+}
+
+.callout .callout-content p:first-child {
+  margin-top: 0;
+}
+
+.callout .callout-content p:last-child {
+  margin-bottom: 0;
+}
+
+/* Callout Variants: Harmonized Warm Paper & Ink Palette */
+.callout-note {
+  border-color: color-mix(in oklab, var(--color-accent-fg) 22%, transparent);
+  background-color: var(--color-accent-subtle);
+}
+.callout-note .callout-header {
+  color: var(--color-accent-fg);
+}
+
+.callout-tip {
+  border-color: color-mix(in oklab, var(--color-success-fg) 22%, transparent);
+  background-color: var(--color-success-subtle);
+}
+.callout-tip .callout-header {
+  color: var(--color-success-fg);
+}
+
+.callout-important {
+  border-color: rgba(107, 82, 163, 0.24);
+  background-color: rgba(107, 82, 163, 0.08);
+}
+.callout-important .callout-header {
+  color: #6b52a3;
+}
+
+.callout-warning {
+  border-color: color-mix(in oklab, var(--color-attention-fg) 24%, transparent);
+  background-color: var(--color-attention-subtle);
+}
+.callout-warning .callout-header {
+  color: var(--color-attention-fg);
+}
+
+.callout-caution {
+  border-color: color-mix(in oklab, var(--color-danger-fg) 22%, transparent);
+  background-color: var(--color-danger-subtle);
+}
+.callout-caution .callout-header {
+  color: var(--color-danger-fg);
+}
+
+[data-theme="dark"] .callout-important {
+  border-color: rgba(169, 146, 219, 0.26);
+  background-color: rgba(169, 146, 219, 0.12);
+}
+[data-theme="dark"] .callout-important .callout-header {
+  color: #a992db;
+}
+
+/* -------------------------------------------------------------------------
+   2. Interactive Task Lists
+   ------------------------------------------------------------------------- */
+ul[data-type="taskList"] {
+  list-style: none;
+  padding-inline-start: 4px;
+  margin: 8px 0;
+}
+
+li[data-type="taskItem"] {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 4px 0;
+}
+
+li[data-type="taskItem"] > label {
+  display: flex;
+  align-items: center;
+  user-select: none;
+  margin-top: 4px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+li[data-type="taskItem"] > label input[type="checkbox"] {
+  cursor: pointer;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--color-accent-emphasis);
+}
+
+li[data-type="taskItem"] > div {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+li[data-type="taskItem"][data-checked="true"] > div {
+  color: var(--color-fg-muted);
+}
+
+/* -------------------------------------------------------------------------
+   3. KaTeX Math Expressions
+   ------------------------------------------------------------------------- */
+.math-inline {
+  display: inline-block;
+  cursor: pointer;
+  padding: 0 4px;
+  border-radius: var(--radius-sm, 4px);
+  vertical-align: baseline;
+  transition: background-color var(--duration-fast, 140ms) var(--ease-out);
+}
+
+.math-inline:hover {
+  background-color: var(--color-canvas-subtle);
+}
+
+.math-raw-wrapper {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  background: var(--color-canvas-subtle);
+  padding: 0 4px;
+  border-radius: var(--radius-sm, 4px);
+  border: 1px solid var(--color-border-default);
+}
+
+.math-raw-input {
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+  padding: 2px 4px;
+  min-width: 64px;
+}
+
+.math-block {
+  margin: 16px 0;
+  padding: 12px 16px;
+  text-align: center;
+  cursor: pointer;
+  border-radius: var(--radius-control, 8px);
+  background: var(--color-canvas-subtle);
+  border: 1px solid var(--color-border-muted);
+  transition: border-color var(--duration-fast, 140ms) var(--ease-out);
+}
+
+.math-block:hover {
+  border-color: var(--color-border-default);
+}
+
+.math-visual-block {
+  display: flex;
+  justify-content: center;
+  overflow-x: auto;
+  padding: 4px 0;
+}
+
+.math-raw-block-wrapper {
+  text-align: start;
+}
+
+.math-raw-header {
+  font-family: var(--font-mono);
+  color: var(--color-fg-muted);
+  font-weight: 500;
+  font-size: 12px;
+  margin: 4px 0;
+}
+
+.math-raw-textarea {
+  width: 100%;
+  min-height: 80px;
+  font-family: var(--font-mono);
+  background: var(--color-canvas-default);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-sm, 4px);
+  padding: 8px;
+  color: inherit;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+/* -------------------------------------------------------------------------
+   4. YAML Frontmatter Card
+   ------------------------------------------------------------------------- */
+.frontmatter-card {
+  margin: 0 0 24px 0;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-card, 12px);
+  background: var(--color-canvas-subtle);
+  font-size: 14px;
+  overflow: hidden;
+}
+
+.frontmatter-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px 8px 16px;
+  background: var(--color-canvas-subtle);
+  border-bottom: 1px solid transparent;
+  user-select: none;
+}
+
+.frontmatter-card[data-collapsed="false"] .frontmatter-header {
+  border-bottom-color: var(--color-border-muted);
+}
+
+.frontmatter-title-area {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--color-fg-muted);
+}
+
+.frontmatter-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  color: var(--color-fg-subtle);
+}
+
+.frontmatter-badge {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--color-fg-subtle);
+}
+
+.frontmatter-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.frontmatter-edit-raw-btn,
+.frontmatter-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  font-size: 12px;
+  font-family: var(--font-sans);
+  padding: 0 8px;
+  border: 1px solid var(--color-border-default);
+  border-radius: 6px;
+  background: var(--color-surface-elevated);
+  cursor: pointer;
+  color: var(--color-fg-muted);
+  font-weight: 500;
+  transition: background-color var(--duration-fast, 140ms) var(--ease-out),
+              color var(--duration-fast, 140ms) var(--ease-out),
+              border-color var(--duration-fast, 140ms) var(--ease-out);
+}
+
+.frontmatter-edit-raw-btn:hover,
+.frontmatter-toggle-btn:hover {
+  background: var(--color-canvas-inset);
+  color: var(--color-fg-default);
+}
+
+.frontmatter-body {
+  padding: 12px 16px;
+  background: var(--color-surface-elevated);
+}
+
+.frontmatter-table,
+.tiptap-content .ProseMirror .frontmatter-table {
+  width: 100%;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.frontmatter-table td,
+.tiptap-content .ProseMirror .frontmatter-table td {
+  border: none;
+  background: transparent;
+}
+
+.frontmatter-table tr:not(:last-child) td,
+.tiptap-content .ProseMirror .frontmatter-table tr:not(:last-child) td {
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.frontmatter-key,
+.tiptap-content .ProseMirror .frontmatter-key {
+  font-weight: 500;
+  color: var(--color-fg-muted);
+  width: 144px;
+  padding: 6px 12px 6px 0;
+  padding-inline: 0 12px;
+  vertical-align: top;
+}
+
+.frontmatter-value,
+.tiptap-content .ProseMirror .frontmatter-value {
+  color: var(--color-fg-default);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  padding: 6px 0;
+  word-break: break-word;
+}
+
+.frontmatter-empty {
+  color: var(--color-fg-subtle);
+  padding: 8px 0;
+}
+
+.frontmatter-raw-textarea {
+  width: 100%;
+  min-height: 96px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.5;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-control, 8px);
+  background: var(--color-canvas-subtle);
+  color: var(--color-fg-default);
+  resize: vertical;
+  box-sizing: border-box;
+}
