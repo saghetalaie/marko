@@ -1,0 +1,688 @@
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+.marko-editor {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  box-sizing: border-box;
+  background-color: var(--color-canvas-default);
+  color: var(--color-fg-default);
+  font-family: var(--font-sans);
+  outline: none;
+  position: relative;
+}
+
+/* Compact Floating Rectangular Toolbar (10px radius, solid elevated surface) */
+.editor-toolbar {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: calc(100% - 32px);
+  height: 36px;
+  padding: 0 8px;
+  background-color: var(--color-surface-elevated);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-toolbar, 10px);
+  box-shadow: var(--shadow-floating);
+  gap: 4px;
+  user-select: none;
+  box-sizing: border-box;
+  pointer-events: auto;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.editor-toolbar::-webkit-scrollbar {
+  display: none;
+}
+
+.editor-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.toolbar-divider,
+.toolbar-separator {
+  width: 1px;
+  height: 16px;
+  background-color: var(--color-border-default);
+  margin: 0 4px;
+  align-self: center;
+  flex-shrink: 0;
+}
+
+.editor-toolbar-btn,
+.format-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  box-sizing: border-box;
+  background-color: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--color-fg-muted);
+  cursor: pointer;
+  transition: background-color var(--duration-fast, 140ms) var(--ease-out),
+              border-color var(--duration-fast, 140ms) var(--ease-out),
+              color var(--duration-fast, 140ms) var(--ease-out),
+              transform var(--duration-fast, 140ms) var(--ease-out);
+  font-family: var(--font-sans);
+}
+
+.editor-toolbar-btn:hover,
+.format-btn:hover {
+  background-color: var(--color-canvas-inset);
+  color: var(--color-fg-default);
+}
+
+.editor-toolbar-btn:active,
+.format-btn:active {
+  transform: scale(0.96);
+}
+
+.editor-toolbar-btn:focus-visible,
+.format-btn:focus-visible {
+  outline: 2px solid var(--color-accent-emphasis);
+  outline-offset: 1px;
+}
+
+.format-btn.is-active,
+.editor-toolbar-btn.is-active {
+  background-color: var(--color-accent-subtle);
+  border-color: transparent;
+  color: var(--color-accent-fg);
+}
+
+.format-btn.direction-btn.is-active {
+  background-color: var(--color-accent-subtle);
+  color: var(--color-accent-fg);
+}
+
+.editor-format-group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.editor-status-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-family: var(--font-sans);
+  flex-shrink: 0;
+}
+
+.save-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-family: var(--font-sans);
+  color: var(--color-fg-muted);
+}
+
+.save-indicator.status-saved {
+  color: var(--color-success-fg);
+}
+
+.save-indicator.status-saving {
+  color: var(--color-attention-fg);
+}
+
+.save-indicator.status-error {
+  color: var(--color-danger-fg);
+  background-color: var(--color-danger-subtle);
+}
+
+.editor-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+  background-color: var(--color-canvas-default);
+}
+
+.editor-live-container,
+.editor-source-container {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background-color: var(--color-canvas-default);
+}
+
+.editor-reading-column {
+  width: 100%;
+  max-width: var(--file-line-width, 760px);
+  margin: 0 auto;
+  box-sizing: border-box;
+  padding: 68px var(--file-margins, 24px) 48px;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.editor-source-textarea {
+  flex: none;
+  width: 100%;
+  min-height: calc(100vh - 160px);
+  box-sizing: border-box;
+  padding: 0;
+  border: none;
+  outline: none;
+  resize: none;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: var(--lh-relaxed, 1.7);
+  background-color: transparent;
+  color: var(--color-fg-default);
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+
+/* TipTap ProseMirror content styling */
+.tiptap-content {
+  outline: none;
+  min-height: 100%;
+  background-color: var(--color-canvas-default);
+}
+
+.tiptap-content .ProseMirror {
+  outline: none;
+  min-height: 300px;
+  font-size: 16px;
+  line-height: var(--lh-relaxed, 1.7);
+  font-family: var(--font-sans);
+  color: var(--color-fg-default);
+}
+
+.tiptap-content .ProseMirror p {
+  margin: 0 0 16px 0;
+}
+
+.tiptap-content .ProseMirror h1,
+.tiptap-content .ProseMirror h2,
+.tiptap-content .ProseMirror h3,
+.tiptap-content .ProseMirror h4 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  line-height: var(--lh-tight, 1.3);
+  color: var(--color-fg-default);
+}
+
+.tiptap-content .ProseMirror h1 {
+  font-size: 28px;
+  margin-top: 24px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--color-border-muted);
+  padding-bottom: 8px;
+}
+
+.tiptap-content .ProseMirror h2 {
+  font-size: 22px;
+  margin-top: 24px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--color-border-muted);
+  padding-bottom: 8px;
+}
+
+.tiptap-content .ProseMirror h3 {
+  font-size: 18px;
+  margin-top: 20px;
+  margin-bottom: 8px;
+}
+
+.tiptap-content .ProseMirror blockquote {
+  padding-inline-start: 16px;
+  color: var(--color-fg-muted);
+  border-inline-start: 3px solid var(--color-border-default);
+  margin: 0 0 16px 0;
+}
+
+.tiptap-content .ProseMirror ul,
+.tiptap-content .ProseMirror ol {
+  padding-inline-start: 28px;
+  margin: 0 0 16px 0;
+}
+
+.tiptap-content .ProseMirror code {
+  padding: 2px 6px;
+  margin: 0;
+  font-size: 14px;
+  background-color: var(--color-code-bg);
+  color: var(--color-fg-default);
+  border-radius: var(--radius-sm, 4px);
+  font-family: var(--font-mono);
+}
+
+.tiptap-content .ProseMirror pre {
+  position: relative;
+  padding: 32px 16px 16px 16px;
+  overflow: auto;
+  font-size: 13px;
+  line-height: 1.55;
+  background-color: var(--color-code-block-bg);
+  color: var(--color-fg-default);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-control, 8px);
+  font-family: var(--font-mono);
+}
+
+.tiptap-content .ProseMirror pre[data-language]::before {
+  content: attr(data-language);
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  font-size: 12px;
+  font-weight: 400;
+  font-family: var(--font-mono);
+  color: var(--color-fg-subtle);
+  user-select: none;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Syntax Highlighting Tokens (Warm Paper & Charcoal Ink harmonized)
+   ========================================================================== */
+
+.hljs-comment,
+.hljs-quote {
+  color: #78716c;
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-subst {
+  color: #a8322d;
+  font-weight: 500;
+}
+
+.hljs-string,
+.hljs-title,
+.hljs-section,
+.hljs-attribute,
+.hljs-literal,
+.hljs-template-tag,
+.hljs-template-variable,
+.hljs-type,
+.hljs-addition {
+  color: #1e4e8c;
+}
+
+.hljs-number,
+.hljs-operator,
+.hljs-variable,
+.hljs-params {
+  color: #9a5510;
+}
+
+.hljs-attr,
+.hljs-property {
+  color: #1e7a46;
+}
+
+.hljs-function,
+.hljs-class .hljs-title {
+  color: #6b52a3;
+}
+
+.hljs-meta {
+  color: #57534e;
+}
+
+.hljs-built_in,
+.hljs-name {
+  color: #1e4e8c;
+}
+
+/* Dark Mode Syntax Overrides */
+[data-theme="dark"] .hljs-comment,
+[data-theme="dark"] .hljs-quote {
+  color: #857e74;
+}
+
+[data-theme="dark"] .hljs-keyword,
+[data-theme="dark"] .hljs-selector-tag,
+[data-theme="dark"] .hljs-subst {
+  color: #e07a72;
+}
+
+[data-theme="dark"] .hljs-string,
+[data-theme="dark"] .hljs-title,
+[data-theme="dark"] .hljs-section,
+[data-theme="dark"] .hljs-attribute,
+[data-theme="dark"] .hljs-literal,
+[data-theme="dark"] .hljs-template-tag,
+[data-theme="dark"] .hljs-template-variable,
+[data-theme="dark"] .hljs-type,
+[data-theme="dark"] .hljs-addition {
+  color: #8fb7e8;
+}
+
+[data-theme="dark"] .hljs-number,
+[data-theme="dark"] .hljs-operator,
+[data-theme="dark"] .hljs-variable,
+[data-theme="dark"] .hljs-params {
+  color: #dfa35e;
+}
+
+[data-theme="dark"] .hljs-attr,
+[data-theme="dark"] .hljs-property {
+  color: #7bc496;
+}
+
+[data-theme="dark"] .hljs-function,
+[data-theme="dark"] .hljs-class .hljs-title {
+  color: #b7a2e6;
+}
+
+[data-theme="dark"] .hljs-meta {
+  color: #a69f95;
+}
+
+[data-theme="dark"] .hljs-built_in,
+[data-theme="dark"] .hljs-name {
+  color: #7aa6e0;
+}
+
+.tiptap-content .ProseMirror pre code {
+  background-color: transparent;
+  padding: 0;
+  color: inherit;
+  font-family: inherit;
+}
+
+/* ==========================================================================
+   BiDi (Bidirectional) Direction Styling
+   ========================================================================== */
+
+.tiptap-content .ProseMirror [dir="rtl"],
+[dir="rtl"] {
+  direction: rtl;
+  text-align: right;
+  unicode-bidi: isolate;
+  font-family: var(--font-sans);
+}
+
+.tiptap-content .ProseMirror [dir="ltr"],
+[dir="ltr"] {
+  direction: ltr;
+  text-align: left;
+  unicode-bidi: isolate;
+}
+
+.tiptap-content .ProseMirror blockquote[dir="rtl"],
+blockquote[dir="rtl"] {
+  border-inline-start: 3px solid var(--color-border-default);
+  padding-inline-start: 16px;
+  margin: 0 0 16px 0;
+}
+
+.tiptap-content .ProseMirror ul[dir="rtl"],
+.tiptap-content .ProseMirror ol[dir="rtl"],
+ul[dir="rtl"],
+ol[dir="rtl"] {
+  padding-inline-start: 28px;
+}
+
+.tiptap-content .ProseMirror li[dir="rtl"],
+li[dir="rtl"] {
+  direction: rtl;
+  text-align: right;
+  unicode-bidi: isolate;
+}
+
+/* Code blocks and inline code MUST remain strictly LTR */
+.tiptap-content .ProseMirror pre,
+.tiptap-content .ProseMirror pre[dir="ltr"],
+.tiptap-content .ProseMirror pre[dir="rtl"],
+.tiptap-content .ProseMirror [dir="rtl"] pre,
+pre {
+  direction: ltr !important;
+  text-align: left !important;
+  unicode-bidi: isolate;
+  font-family: var(--font-mono);
+}
+
+.tiptap-content .ProseMirror code,
+.tiptap-content .ProseMirror [dir="rtl"] code,
+code {
+  direction: ltr !important;
+  unicode-bidi: isolate;
+  font-family: var(--font-mono);
+}
+
+.tiptap-content .ProseMirror pre code,
+[dir="rtl"] pre code {
+  direction: ltr !important;
+  text-align: left !important;
+  unicode-bidi: isolate;
+}
+
+.tiptap-content .ProseMirror [dir="rtl"] span,
+.tiptap-content .ProseMirror [dir="rtl"] a,
+.tiptap-content .ProseMirror [dir="rtl"] em,
+.tiptap-content .ProseMirror [dir="rtl"] strong {
+  unicode-bidi: isolate;
+}
+
+/* ==========================================================================
+   Table Toolbar & Contextual Controls
+   ========================================================================== */
+
+.editor-table-toolbar {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background-color: var(--color-canvas-subtle);
+  padding: 2px 4px;
+  border: 1px solid var(--color-border-default);
+  border-radius: 6px;
+  margin: 0 4px;
+  flex-shrink: 0;
+}
+
+.table-action-btn,
+.format-btn.table-action-btn {
+  width: auto;
+  min-width: unset;
+  height: 24px;
+  padding: 0 8px;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  line-height: 24px;
+  border-radius: var(--radius-sm, 4px);
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+}
+
+.table-delete-btn {
+  color: var(--color-attention-fg);
+}
+
+.table-danger-btn {
+  color: var(--color-danger-fg);
+}
+
+.table-danger-btn:hover {
+  background-color: var(--color-danger-subtle) !important;
+  border-color: var(--color-danger-fg) !important;
+}
+
+.toolbar-separator {
+  width: 1px;
+  height: 16px;
+  background-color: var(--color-border-default);
+  margin: 0 4px;
+}
+
+/* ==========================================================================
+   Interactive Table Styles
+   ========================================================================== */
+
+.tiptap-content .ProseMirror table {
+  border-collapse: collapse;
+  margin: 16px 0;
+  width: 100%;
+  table-layout: fixed;
+  border-spacing: 0;
+  overflow: auto;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-control, 8px);
+}
+
+.tiptap-content .ProseMirror th,
+.tiptap-content .ProseMirror td {
+  border: 1px solid var(--color-border-default);
+  padding: 8px 12px;
+  vertical-align: middle;
+  box-sizing: border-box;
+  position: relative;
+  min-width: 80px;
+  line-height: var(--lh-normal, 1.5);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.tiptap-content .ProseMirror th {
+  font-weight: 500;
+  background-color: var(--color-canvas-subtle);
+  color: var(--color-fg-default);
+  text-align: start;
+}
+
+.tiptap-content .ProseMirror td {
+  color: var(--color-fg-default);
+}
+
+.tiptap-content .ProseMirror tr:nth-child(2n) td {
+  background-color: var(--color-neutral-subtle);
+}
+
+.tiptap-content .ProseMirror td > p,
+.tiptap-content .ProseMirror th > p {
+  margin: 0;
+}
+
+.tiptap-content .ProseMirror th[dir="rtl"],
+.tiptap-content .ProseMirror td[dir="rtl"],
+.tiptap-content .ProseMirror th:has([dir="rtl"]),
+.tiptap-content .ProseMirror td:has([dir="rtl"]),
+.tiptap-content .ProseMirror th [dir="rtl"],
+.tiptap-content .ProseMirror td [dir="rtl"] {
+  direction: rtl;
+  text-align: right;
+  font-family: var(--font-sans);
+}
+
+.tiptap-content .ProseMirror .selectedCell:after {
+  z-index: 2;
+  position: absolute;
+  content: "";
+  inset: 0;
+  background: var(--color-accent-subtle);
+  pointer-events: none;
+}
+
+.tiptap-content .ProseMirror .column-resize-handle {
+  position: absolute;
+  right: -2px;
+  top: 0;
+  bottom: -2px;
+  width: 4px;
+  background-color: var(--color-accent-emphasis);
+  pointer-events: none;
+}
+
+.tiptap-content .ProseMirror.resize-cursor {
+  cursor: col-resize;
+}
+
+/* ==========================================================================
+   Obsidian-Style Unified Live Preview Syntax Delimiters
+   ========================================================================== */
+.obsidian-syntax-delimiter {
+  display: inline;
+  font-family: var(--font-mono);
+  color: var(--color-fg-subtle);
+  opacity: 0.7;
+  user-select: none;
+  pointer-events: none;
+  font-size: 0.85em;
+  font-weight: 400;
+  vertical-align: baseline;
+  transition: opacity var(--duration-fast, 140ms) var(--ease-out);
+}
+
+.obsidian-heading-hash {
+  margin-inline-end: 8px;
+  color: var(--color-accent-fg);
+  opacity: 0.85;
+  font-weight: 500;
+}
+
+.obsidian-bold-delimiter,
+.obsidian-italic-delimiter,
+.obsidian-strike-delimiter,
+.obsidian-code-delimiter {
+  font-weight: 400;
+  color: var(--color-fg-subtle);
+  opacity: 0.65;
+}
+
+.obsidian-link-delimiter {
+  color: var(--color-accent-fg);
+  opacity: 0.8;
+}
+
+.obsidian-link-href {
+  font-size: 0.8em;
+  color: var(--color-fg-subtle);
+  opacity: 0.75;
+}
+
+.obsidian-quote-prefix {
+  color: var(--color-fg-subtle);
+  margin-inline-end: 4px;
+}
+
+.obsidian-code-fence-start,
+.obsidian-code-fence-end {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-fg-subtle);
+  opacity: 0.75;
+  padding: 2px 0;
+}
