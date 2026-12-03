@@ -16,9 +16,7 @@ jobs:
       matrix:
         include:
           - platform: "macos-latest"
-            args: "--target aarch64-apple-darwin"
-          - platform: "macos-latest"
-            args: "--target x86_64-apple-darwin"
+            args: "--target universal-apple-darwin"
           - platform: "ubuntu-22.04"
             args: ""
           - platform: "windows-latest"
@@ -28,7 +26,14 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        shell: bash
+        run: |
+          find . -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+          git init --object-format=sha256 .
+          git remote add origin "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git"
+          AUTH_HEADER=$(printf 'x-access-token:%s' '${{ github.token }}' | base64 | tr -d '\r\n')
+          git -c http.extraheader="AUTHORIZATION: basic ${AUTH_HEADER}" fetch --depth=1 origin "${GITHUB_REF}"
+          git checkout FETCH_HEAD
 
       - name: Install pnpm
         uses: pnpm/action-setup@v4
@@ -61,7 +66,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build Tauri App & Publish Release
-        uses: tauri-apps/tauri-action@v0
+        uses: tauri-apps/tauri-action@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
@@ -70,22 +75,21 @@ jobs:
           releaseBody: |
             # Marko v__VERSION__
 
-            First official cross-platform release of **Marko** — High-Performance Markdown Viewer and Editor with First-Class Persian BiDi Support.
+            Cross-platform release of **Marko** — Lightweight Bidirectional Markdown Viewer & Editor with First-Class Persian Support.
 
-            ### ✨ Key Features
-            - 🚀 **Obsidian-Style Live Preview**: Visual in-place Markdown typography with real-time syntax folding and inline expansion.
-            - 🇮🇷 **First-Class Persian & BiDi**: Intelligent per-block direction detection with strict BiDi isolation for code, math, and foreign terms.
-            - 📐 **Standard Reading Column**: Ergonomic 800px max reading width with Obsidian-inspired comfortable margins.
-            - 📑 **Document Workspace**: Multi-tab management, middle-click tab closure, atomic background saving, and dirty-state protection.
-            - 📁 **Sidebar & Workspace Navigation**: Pinned folder controls with instant Markdown discovery.
-            - 🧮 **Math & Rich Extensions**: Native KaTeX inline/block equations, interactive Visual Tables, and GitHub-style Callouts (`NOTE`, `TIP`, `WARNING`, etc.).
-            - 🎨 **Modern Theming**: Clean Light and Dark modes with persistent user preference.
+            ### Key Features
+            - **Obsidian-Style Live Preview**: In-place Markdown typography with real-time syntax folding and inline expansion.
+            - **First-Class Persian & BiDi**: Per-block Unicode direction detection with strict BiDi isolation for code, math, and Latin terms.
+            - **Reading Column**: Focused 760px reading measure with bundled offline Dastkhat Persian typography and JetBrains Mono.
+            - **Document Workspace**: Multi-tab management, atomic background saving, and export to PDF, standalone HTML, and formatted clipboard.
+            - **Sidebar & Workspace Navigation**: Resizable folder explorer with instant Markdown discovery.
+            - **Math & Rich Extensions**: Native KaTeX inline/block equations, interactive Visual Tables, YAML Frontmatter Card, and GitHub Callouts.
+            - **Warm Paper & Ink Themes**: Light and Dark modes with OS sync.
 
-            ### 📦 Downloads & Installation
-            Download the appropriate package for your platform below:
-            - **Linux**: `.AppImage` (portable, universal) or `.deb` (Ubuntu, Debian)
-            - **Windows**: `.exe` (NSIS setup installer) or `.msi` (Windows Installer)
-            - **macOS**: `.dmg` (Apple Silicon & Intel)
+            ### Downloads & Installation
+            - **Linux**: `.AppImage` (portable) or `.deb` (Ubuntu / Debian)
+            - **Windows**: `.exe` (NSIS installer) or `.msi` (Windows Installer)
+            - **macOS**: Universal `.dmg` (Apple Silicon & Intel)
           releaseDraft: false
           prerelease: false
           args: ${{ matrix.args }}
